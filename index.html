@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LinkedIn Image Post Generator</title>
+    <meta name="description" content="Generate clean, professional image posts for LinkedIn with customizable themes.">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700;800;900&family=Source+Code+Pro:wght@500&display=swap" rel="stylesheet">
+
+    <!-- html2canvas for PNG export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="app-logo">
+                <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                    <rect width="28" height="28" rx="6" fill="#A78BFA"/>
+                    <path d="M7 14L12 9L17 14L12 19Z" fill="white" opacity="0.9"/>
+                    <path d="M13 10L18 5L23 10L18 15Z" fill="white" opacity="0.6"/>
+                </svg>
+                <span>PostForge</span>
+            </div>
+            <p class="app-tagline">LinkedIn Image Post Generator</p>
+        </header>
+
+        <!-- Main Content -->
+        <main class="app-main">
+            <!-- Left: Controls -->
+            <section class="controls-panel" id="controlsPanel">
+                <h2 class="panel-title">Post Content</h2>
+
+                <!-- Brand Section -->
+                <div class="input-group">
+                    <label for="brandName">Brand Name</label>
+                    <input type="text" id="brandName" placeholder="e.g. Fewwords" value="Fewwords">
+                </div>
+
+                <div class="input-group">
+                    <label for="brandInitials">Brand Initials</label>
+                    <input type="text" id="brandInitials" placeholder="e.g. fs" value="fs" maxlength="3">
+                </div>
+
+                <div class="input-group">
+                    <label class="toggle-checkbox">
+                        <input type="checkbox" id="enableSource">
+                        <span class="toggle-checkmark"></span>
+                        <span class="toggle-label">Add Source & Type</span>
+                    </label>
+                </div>
+
+                <div class="input-row source-fields" id="sourceFields" style="display: none;">
+                    <div class="input-group">
+                        <label for="sourceUrl">Source</label>
+                        <input type="text" id="sourceUrl" placeholder="e.g. youtu.be" value="youtu.be">
+                    </div>
+                    <div class="input-group">
+                        <label for="sourceType">Type</label>
+                        <select id="sourceType">
+                            <option value="Video">Video</option>
+                            <option value="Article">Article</option>
+                            <option value="Podcast">Podcast</option>
+                            <option value="Thread">Thread</option>
+                            <option value="Newsletter">Newsletter</option>
+                            <option value="Post">Post</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Headline Lines -->
+                <div class="input-group">
+                    <label>Headline Lines</label>
+                    <div class="headline-lines" id="headlineLines">
+                        <!-- Lines are added dynamically by JS -->
+                    </div>
+                    <button class="add-line-btn" id="addLineBtn" type="button">
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                            <path d="M8 3V13M3 8H13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                        </svg>
+                        Add Line
+                    </button>
+                </div>
+
+                <!-- Footer URL -->
+                <div class="input-group">
+                    <label for="footerUrl">Footer URL</label>
+                    <input type="text" id="footerUrl" placeholder="e.g. https://fewwords.app/app/few-Ldr" value="https://fewwords.app/app/few-Ldr">
+                </div>
+
+                <!-- Text Position -->
+                <div class="input-group">
+                    <label>Text Position</label>
+                    <div class="position-grid" id="positionGrid">
+                        <button class="pos-btn" data-h="left" data-v="top" title="Top Left">↖</button>
+                        <button class="pos-btn" data-h="center" data-v="top" title="Top Center">↑</button>
+                        <button class="pos-btn" data-h="right" data-v="top" title="Top Right">↗</button>
+                        <button class="pos-btn active" data-h="left" data-v="middle" title="Middle Left">←</button>
+                        <button class="pos-btn" data-h="center" data-v="middle" title="Center">●</button>
+                        <button class="pos-btn" data-h="right" data-v="middle" title="Middle Right">→</button>
+                        <button class="pos-btn" data-h="left" data-v="bottom" title="Bottom Left">↙</button>
+                        <button class="pos-btn" data-h="center" data-v="bottom" title="Bottom Center">↓</button>
+                        <button class="pos-btn" data-h="right" data-v="bottom" title="Bottom Right">↘</button>
+                    </div>
+                </div>
+
+                <!-- Default Font Color (for brand name & non-colored lines) -->
+                <div class="input-group">
+                    <label for="fontColor">Default Font Color</label>
+                    <div class="color-picker-row">
+                        <input type="color" id="fontColor" value="#2C1810" class="color-input">
+                        <input type="text" id="fontColorHex" value="#2C1810" class="color-hex-input" maxlength="7" placeholder="#2C1810">
+                        <button class="color-reset-btn" id="resetFontColor" title="Reset to theme default">↺</button>
+                    </div>
+                </div>
+
+                <!-- Color Theme -->
+                <div class="input-group">
+                    <label>Color Theme</label>
+                    <div class="theme-swatches" id="themeSwatches">
+                        <button class="swatch active" data-theme="cream" title="Cream" style="background: #F5F0EB; border: 2px solid #8B7355;">
+                            <span class="swatch-check">✓</span>
+                        </button>
+                        <button class="swatch" data-theme="slate" title="Slate" style="background: #1E293B;">
+                            <span class="swatch-check">✓</span>
+                        </button>
+                        <button class="swatch" data-theme="ocean" title="Ocean" style="background: #0C2D48;">
+                            <span class="swatch-check">✓</span>
+                        </button>
+                        <button class="swatch" data-theme="forest" title="Forest" style="background: #1A2E1A;">
+                            <span class="swatch-check">✓</span>
+                        </button>
+                        <button class="swatch" data-theme="rose" title="Rose" style="background: #2D1B2E;">
+                            <span class="swatch-check">✓</span>
+                        </button>
+                        <button class="swatch" data-theme="white" title="Pure White" style="background: #FFFFFF;">
+                            <span class="swatch-check">✓</span>
+                        </button>
+                        <button class="swatch" data-theme="midnight" title="Midnight" style="background: #0F0F0F;">
+                            <span class="swatch-check">✓</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Download Button -->
+                <button class="download-btn" id="downloadBtn">
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                        <path d="M10 3V13M10 13L6 9M10 13L14 9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M3 15V16C3 16.5523 3.44772 17 4 17H16C16.5523 17 17 16.5523 17 16V15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    Download Image (1080×1080)
+                </button>
+            </section>
+
+            <!-- Right: Live Preview -->
+            <section class="preview-panel">
+                <h2 class="panel-title">Live Preview</h2>
+                <div class="preview-wrapper">
+                    <div class="preview-scaler">
+                        <!-- The actual card that gets exported -->
+                        <div class="card" id="postCard" data-theme="cream">
+                            <div class="card-inner">
+                                <!-- Header: Logo + Brand -->
+                                <div class="card-header">
+                                    <div class="card-logo" id="cardLogo">
+                                        <span id="cardInitials">fs</span>
+                                    </div>
+                                    <span class="card-brand" id="cardBrand">Fewwords</span>
+                                </div>
+
+                                <!-- Source Tag -->
+                                <div class="card-source-tag" id="cardSourceTag">
+                                    <span id="cardSource">youtu.be</span>&nbsp;·&nbsp;<span id="cardType">Video</span>
+                                </div>
+
+                                <!-- Headline (multi-line, multi-color) -->
+                                <div class="card-headline" id="cardHeadline">
+                                    <!-- Lines rendered dynamically by JS -->
+                                </div>
+
+                                <!-- Footer URL -->
+                                <div class="card-footer">
+                                    <span class="card-url" id="cardUrl">https://fewwords.app/app/few-Ldr</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
